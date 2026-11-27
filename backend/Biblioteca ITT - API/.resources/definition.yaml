@@ -1,0 +1,4 @@
+$kind: collection
+description: "Practica 3: consumo de una API Spring Boot desde Flutter"
+variables:
+  base: http://localhost:8080

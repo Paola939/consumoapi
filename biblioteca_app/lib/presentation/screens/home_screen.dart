@@ -27,7 +27,8 @@ class HomeScreen extends StatelessWidget {
               const SizedBox(height: 12),
               Text(c.error!, textAlign: TextAlign.center),
               const SizedBox(height: 12),
-              FilledButton(onPressed: c.cargar, child: const Text('Reintentar')),
+              FilledButton(onPressed: () => c.cargar(), 
+              child: const Text('Reintentar')),
             ],
           ),
         ),
@@ -36,7 +37,7 @@ class HomeScreen extends StatelessWidget {
       cuerpo = const Center(child: Text('No hay libros registrados'));
     } else {
       cuerpo = RefreshIndicator(
-        onRefresh: c.cargar,
+        onRefresh: () => c.cargar(), // Replace 1 with the actual book ID
         child: ListView.separated(
           itemCount: c.items.length,
           separatorBuilder: (_, __) => const Divider(height: 1),
@@ -52,7 +53,7 @@ class HomeScreen extends StatelessWidget {
           IconButton(
             tooltip: 'Recargar (GET)',
             icon: const Icon(Icons.refresh),
-            onPressed: c.cargar,
+            onPressed: () => c.cargar(), // Replace 1 with the actual book ID
           ),
         ],
       ),

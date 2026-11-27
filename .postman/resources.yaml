@@ -1,0 +1,7 @@
+# Use this workspace to collaborate
+workspace:
+  id: da3793ec-e84e-40da-8a3f-9930037a5a3f
+
+localResources:
+  collections:
+    - ../backend/Biblioteca ITT - API

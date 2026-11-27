@@ -1,0 +1,15 @@
+$kind: http-request
+url: "{{base}}/api/libros"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "titulo": "Rayuela",
+      "autor": "Julio Cortázar",
+      "anio": 1963,
+      "disponible": true
+    }
+order: 4000

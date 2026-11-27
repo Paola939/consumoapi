@@ -1,32 +1,35 @@
+
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 
 import '../../domain/models/libro.dart';
 import '../../domain/repository/libro_repository.dart';
 
-/// Estado para las vistas: loading, error e items.
-/// Cada notifyListeners() hace que la vista se vuelva a dibujar.
 class LibroController extends ChangeNotifier {
   LibroController(this.repo);
+
   final LibroRepository repo;
 
   List<Libro> items = [];
   bool loading = false;
   String? error;
 
-  /// Busca un libro ya cargado en la lista (lo usa la vista de editar).
+  // Buscar libro por ID
   Libro? buscarPorId(int id) {
     for (final l in items) {
-      if (l.id == id) return l;
+      if (l.id == id) {
+        return l;
+      }
     }
     return null;
   }
 
-  // ✅ GET: se llama al abrir Home
+  // GET: cargar todos los libros
   Future<void> cargar() async {
     loading = true;
     error = null;
     notifyListeners();
+
     try {
       items = await repo.getLibros();
     } on DioException catch (e) {
@@ -35,15 +38,16 @@ class LibroController extends ChangeNotifier {
     } catch (e) {
       error = 'Error inesperado: $e';
     }
+
     loading = false;
     notifyListeners();
   }
 
-  // ✅ POST: regresa null si salio bien, o el mensaje de error
+  // POST: crear libro
   Future<String?> crear(Libro libro) async {
     try {
       await repo.crear(libro);
-      await cargar(); // recargar la lista para ver el nuevo libro
+      await cargar();
       return null;
     } on DioException catch (e) {
       return _mensaje(e);
@@ -52,26 +56,36 @@ class LibroController extends ChangeNotifier {
     }
   }
 
-  // ---------------------------------------------------------------------------
-  // TODO 3a (PUT): sigan el mismo patron que crear():
-  //   1. await repo.actualizar(libro);
-  //   2. await cargar();
-  //   3. return null;
-  //   Atrapen DioException y cualquier otro error, igual que en crear().
-  // ---------------------------------------------------------------------------
+  // PUT: actualizar libro
   Future<String?> actualizar(Libro libro) async {
-    return 'TODO 3a: falta implementar actualizar() en LibroController';
+    try {
+      await repo.actualizar(libro);
+      await cargar();
+      return null;
+    } on DioException catch (e) {
+      return _mensaje(e);
+    } catch (e) {
+      return '$e';
+    }
   }
 
-  // ---------------------------------------------------------------------------
-  // TODO 3b (DELETE): igual que el anterior, pero con repo.eliminar(id).
-  // ---------------------------------------------------------------------------
+  // DELETE: eliminar libro
   Future<String?> eliminar(int id) async {
-    return 'TODO 3b: falta implementar eliminar() en LibroController';
+    try {
+      await repo.eliminar(id);
+      await cargar();
+      return null;
+    } on DioException catch (e) {
+      return _mensaje(e);
+    } catch (e) {
+      return '$e';
+    }
   }
 
+  // Mensajes de error
   String _mensaje(DioException e) {
     final code = e.response?.statusCode;
+
     switch (code) {
       case 400:
         return 'Datos inválidos (400): título y autor son obligatorios';
