@@ -1,3 +1,4 @@
+
 import 'package:dio/dio.dart';
 
 import '../core/constants/api_config.dart';
@@ -15,8 +16,17 @@ class DioClient {
       ),
     );
 
-    // Muestra en la consola cada peticion y su respuesta.
-    dio.interceptors.add(LogInterceptor(requestBody: true, responseBody: true));
+    // Registra las peticiones HTTP sin mostrar cuerpos completos.
+    dio.interceptors.add(
+      LogInterceptor(
+        request: true,
+        requestHeader: false,
+        requestBody: false,
+        responseHeader: false,
+        responseBody: false,
+        error: true,
+      ),
+    );
   }
 
   late final Dio dio;
@@ -25,7 +35,9 @@ class DioClient {
   Future<bool> probarConexion() async {
     try {
       final res = await dio.get('/');
+
       print('Conexion OK -> ${res.statusCode}: ${res.data}');
+
       return res.statusCode == 200;
     } on DioException catch (e) {
       print('Sin conexion con la API: ${e.message}');
