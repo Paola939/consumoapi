@@ -41,10 +41,10 @@ class LibroController extends ChangeNotifier {
           '¿Está corriendo Spring Boot en el puerto 8080?';
     } catch (e) {
       error = 'Error inesperado: $e';
+    } finally {
+      loading = false;
+      notifyListeners();
     }
-
-    loading = false;
-    notifyListeners();
   }
 
   // GET: buscar libros por título o autor
@@ -52,6 +52,7 @@ class LibroController extends ChangeNotifier {
     if (texto.trim().isEmpty) {
       resultadosBusqueda = [];
       buscando = false;
+      error = null;
       notifyListeners();
       return;
     }
