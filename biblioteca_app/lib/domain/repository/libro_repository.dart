@@ -8,23 +8,23 @@ class LibroRepository {
   final LibroService service;
 
   // GET: obtener todos los libros
-Future<List<Libro>> getLibros() async {
-  final data = await service.getLibros();
+  Future<List<Libro>> getLibros() async {
+    final data = await service.getLibros();
 
-  if (data is! List) {
-    throw const FormatException(
-      'La respuesta de la API no contiene una lista de libros',
-    );
-  }
-
-  return data.map((json) {
-    if (json is! Map<String, dynamic>) {
-      throw const FormatException('Formato de libro incorrecto');
+    if (data is! List) {
+      throw const FormatException(
+        'La respuesta de la API no contiene una lista de libros',
+      );
     }
 
-    return Libro.fromJson(json);
-  }).toList();
-}
+    return data.map((json) {
+      if (json is! Map<String, dynamic>) {
+        throw const FormatException('Formato de libro incorrecto');
+      }
+
+      return Libro.fromJson(json);
+    }).toList();
+  }
 
   // GET: buscar libros por título o autor
   Future<List<Libro>> buscarLibros(String texto) async {
@@ -36,15 +36,11 @@ Future<List<Libro>> getLibros() async {
       );
     }
 
-    return data.map((json) {
-      if (json is! Map<String, dynamic>) {
-        throw const FormatException(
-          'Formato de libro incorrecto',
-        );
-      }
-
-      return Libro.fromJson(json);
-    }).toList();
+    return data
+        .map((json) => Libro.fromJson(
+              Map<String, dynamic>.from(json),
+            ))
+        .toList();
   }
 
   // GET: obtener un libro por ID
