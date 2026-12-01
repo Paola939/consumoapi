@@ -14,6 +14,10 @@ class LibroController extends ChangeNotifier {
   bool loading = false;
   String? error;
 
+  // Variables para búsqueda
+  List<Libro> resultadosBusqueda = [];
+  bool buscando = false;
+
   // Buscar libro por ID
   Libro? buscarPorId(int id) {
     for (final l in items) {
@@ -37,10 +41,39 @@ class LibroController extends ChangeNotifier {
           '¿Está corriendo Spring Boot en el puerto 8080?';
     } catch (e) {
       error = 'Error inesperado: $e';
+    } finally {
+      loading = false;
+      notifyListeners();
+    }
+  }
+
+  // GET: buscar libros por título o autor
+  Future<void> buscarLibros(String texto) async {
+    if (texto.trim().isEmpty) {
+      resultadosBusqueda = [];
+      buscando = false;
+      error = null;
+      notifyListeners();
+      return;
     }
 
-    loading = false;
+    buscando = true;
     notifyListeners();
+
+    try {
+      resultadosBusqueda =
+          await repo.buscarLibros(texto.trim());
+      error = null;
+    } on DioException catch (e) {
+      error = _mensaje(e);
+      resultadosBusqueda = [];
+    } catch (e) {
+      error = 'Error al buscar libros: $e';
+      resultadosBusqueda = [];
+    } finally {
+      buscando = false;
+      notifyListeners();
+    }
   }
 
   // POST: crear libro

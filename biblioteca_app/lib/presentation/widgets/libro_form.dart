@@ -1,10 +1,11 @@
+
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../domain/models/libro.dart';
 
 /// Formulario reutilizable para crear (POST) y editar (PUT).
-/// [onGuardar] regresa null si salio bien, o el mensaje de error.
+/// [onGuardar] regresa null si salió bien, o el mensaje de error.
 class LibroForm extends StatefulWidget {
   const LibroForm({
     super.key,
@@ -23,19 +24,26 @@ class LibroForm extends StatefulWidget {
 
 class _LibroFormState extends State<LibroForm> {
   final _formKey = GlobalKey<FormState>();
+
   late final TextEditingController _titulo;
   late final TextEditingController _autor;
   late final TextEditingController _anio;
+
   late bool _disponible;
   bool _guardando = false;
 
   @override
   void initState() {
     super.initState();
+
     final l = widget.inicial;
+
     _titulo = TextEditingController(text: l?.titulo ?? '');
     _autor = TextEditingController(text: l?.autor ?? '');
-    _anio = TextEditingController(text: l != null ? '${l.anio}' : '');
+    _anio = TextEditingController(
+      text: l != null ? '${l.anio}' : '',
+    );
+
     _disponible = l?.disponible ?? true;
   }
 
@@ -47,8 +55,10 @@ class _LibroFormState extends State<LibroForm> {
     super.dispose();
   }
 
+  // Guardar libro
   Future<void> _guardar() async {
     if (!_formKey.currentState!.validate()) return;
+
     setState(() => _guardando = true);
 
     final base = Libro(
@@ -57,7 +67,8 @@ class _LibroFormState extends State<LibroForm> {
       anio: int.parse(_anio.text.trim()),
       disponible: _disponible,
     );
-    // Si estamos editando, conservamos el id original.
+
+    // Si estamos editando, conservamos el ID original.
     final libro = widget.inicial != null
         ? widget.inicial!.copyWith(
             titulo: base.titulo,
@@ -69,14 +80,23 @@ class _LibroFormState extends State<LibroForm> {
 
     final messenger = ScaffoldMessenger.of(context);
     final error = await widget.onGuardar(libro);
+
     if (!mounted) return;
+
     setState(() => _guardando = false);
 
     if (error == null) {
-      messenger.showSnackBar(const SnackBar(content: Text('Guardado correctamente')));
+      messenger.showSnackBar(
+        const SnackBar(
+          content: Text('Guardado correctamente'),
+        ),
+      );
+
       context.pop();
     } else {
-      messenger.showSnackBar(SnackBar(content: Text(error)));
+      messenger.showSnackBar(
+        SnackBar(content: Text(error)),
+      );
     }
   }
 
@@ -87,35 +107,82 @@ class _LibroFormState extends State<LibroForm> {
       child: ListView(
         padding: const EdgeInsets.all(16),
         children: [
+
+          // Campo título
           TextFormField(
             controller: _titulo,
-            decoration: const InputDecoration(labelText: 'Título'),
-            validator: (v) => (v == null || v.trim().isEmpty) ? 'Escribe el título' : null,
+            decoration: const InputDecoration(
+              labelText: 'Título',
+            ),
+            validator: (v) {
+              if (v == null || v.trim().isEmpty) {
+                return 'Escribe el título';
+              }
+              return null;
+            },
           ),
+
           const SizedBox(height: 12),
+
+          // Campo autor
           TextFormField(
             controller: _autor,
-            decoration: const InputDecoration(labelText: 'Autor'),
-            validator: (v) => (v == null || v.trim().isEmpty) ? 'Escribe el autor' : null,
+            decoration: const InputDecoration(
+              labelText: 'Autor',
+            ),
+            validator: (v) {
+              if (v == null || v.trim().isEmpty) {
+                return 'Escribe el autor';
+              }
+              return null;
+            },
           ),
+
           const SizedBox(height: 12),
+
+          // Campo año de publicación
           TextFormField(
             controller: _anio,
-            decoration: const InputDecoration(labelText: 'Año de publicación'),
+            decoration: const InputDecoration(
+              labelText: 'Año de publicación',
+            ),
             keyboardType: TextInputType.number,
-            validator: (v) =>
-                int.tryParse(v?.trim() ?? '') == null ? 'Escribe un año válido' : null,
+            validator: (v) {
+              final anio = int.tryParse(v?.trim() ?? '');
+
+              if (anio == null) {
+                return 'Escribe un año válido';
+              }
+
+              if (anio < 1000 || anio > 2100) {
+                return 'El año debe estar entre 1000 y 2100';
+              }
+
+              return null;
+            },
           ),
+
           const SizedBox(height: 12),
+
+          // Disponibilidad del libro
           SwitchListTile(
             title: const Text('Disponible para préstamo'),
             value: _disponible,
-            onChanged: (v) => setState(() => _disponible = v),
+            onChanged: (v) {
+              setState(() => _disponible = v);
+            },
           ),
+
           const SizedBox(height: 20),
+
+          // Botón guardar
           FilledButton(
             onPressed: _guardando ? null : _guardar,
-            child: Text(_guardando ? 'Guardando...' : widget.textoBoton),
+            child: Text(
+              _guardando
+                  ? 'Guardando...'
+                  : widget.textoBoton,
+            ),
           ),
         ],
       ),
