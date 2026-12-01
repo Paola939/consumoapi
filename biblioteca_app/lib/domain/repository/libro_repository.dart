@@ -7,12 +7,22 @@ class LibroRepository {
 
   // GET: obtener todos los libros
   Future<List<Libro>> getLibros() async {
-    final data = await service.getLibros();
+  final data = await service.getLibros();
 
-    return (data as List)
-        .map((json) => Libro.fromJson(json))
-        .toList();
+  if (data is! List) {
+    throw const FormatException(
+      'La respuesta de la API no contiene una lista de libros',
+    );
   }
+
+  return data.map((json) {
+    if (json is! Map<String, dynamic>) {
+      throw const FormatException('Formato de libro incorrecto');
+    }
+
+    return Libro.fromJson(json);
+  }).toList();
+}
 
   // GET: obtener un libro por ID
   Future<Libro> getLibroPorId(int id) async {
