@@ -6,7 +6,6 @@ import 'package:provider/provider.dart';
 import '../controllers/libro_controller.dart';
 import '../widgets/libro_tile.dart';
 
-/// Lista de libros y búsqueda por título o autor.
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
 
@@ -15,13 +14,14 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
+  final TextEditingController _searchController =
+      TextEditingController();
 
-  // Controlador del campo de búsqueda
-  final TextEditingController _busqueda = TextEditingController();
+  String textoBusqueda = '';
 
   @override
   void dispose() {
-    _busqueda.dispose();
+    _searchController.dispose();
     super.dispose();
   }
 
@@ -29,10 +29,122 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget build(BuildContext context) {
     final c = context.watch<LibroController>();
 
-    // Determinar qué libros mostrar
-    final librosMostrados = _busqueda.text.trim().isEmpty
-        ? c.items
-        : c.resultadosBusqueda;
+    // Filtrar libros por título o autor.
+    final librosFiltrados = c.items.where((libro) {
+      final busqueda = textoBusqueda.trim().toLowerCase();
+
+      final titulo = libro.titulo.toLowerCase();
+      final autor = libro.autor.toLowerCase();
+
+      return titulo.contains(busqueda) ||
+          autor.contains(busqueda);
+    }).toList();
+
+    Widget cuerpo;
+
+    if (c.loading && c.items.isEmpty) {
+      cuerpo = const Center(
+        child: CircularProgressIndicator(),
+      );
+    } else if (c.error != null && c.items.isEmpty) {
+      cuerpo = Center(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(Icons.wifi_off, size: 48),
+              const SizedBox(height: 12),
+              Text(
+                c.error!,
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 12),
+              FilledButton(
+                onPressed: () => c.cargar(),
+                child: const Text('Reintentar'),
+              ),
+            ],
+          ),
+        ),
+      );
+    } else {
+      cuerpo = Column(
+        children: [
+          if (c.error != null)
+            Padding(
+              padding: const EdgeInsets.all(8),
+              child: Text(
+                c.error!,
+                style: const TextStyle(color: Colors.red),
+              ),
+            ),
+
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+            child: TextField(
+              controller: _searchController,
+              decoration: InputDecoration(
+                hintText: 'Buscar por título o autor',
+                prefixIcon: const Icon(Icons.search),
+                suffixIcon: IconButton(
+                  icon: const Icon(Icons.close),
+                  onPressed: () {
+                    _searchController.clear();
+                    setState(() {
+                      textoBusqueda = '';
+                    });
+                  },
+                ),
+                border: const OutlineInputBorder(),
+              ),
+              onChanged: (valor) {
+                setState(() {
+                  textoBusqueda = valor;
+                });
+              },
+            ),
+          ),
+
+          Expanded(
+            child: RefreshIndicator(
+              onRefresh: () => c.cargar(),
+              child: librosFiltrados.isEmpty
+                  ? ListView(
+                      physics:
+                          const AlwaysScrollableScrollPhysics(),
+                      children: [
+                        SizedBox(
+                          height: 250,
+                          child: Center(
+                            child: Text(
+                              c.items.isEmpty
+                                  ? 'No hay libros registrados'
+                                  : 'No se encontraron libros',
+                            ),
+                          ),
+                        ),
+                      ],
+                    )
+                  : ListView.separated(
+                      physics:
+                          const AlwaysScrollableScrollPhysics(),
+                      itemCount: librosFiltrados.length,
+                      separatorBuilder: (_, __) =>
+                          const Divider(height: 1),
+                      itemBuilder: (_, index) {
+                        final libro = librosFiltrados[index];
+
+                        return LibroTile(
+                          libro: libro,
+                        );
+                      },
+                    ),
+            ),
+          ),
+        ],
+      );
+    }
 
     return Scaffold(
       appBar: AppBar(
@@ -45,63 +157,7 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
         ],
       ),
-
-      body: Column(
-        children: [
-          // CAMPO DE BÚSQUEDA
-          Padding(
-            padding: const EdgeInsets.all(16),
-            child: TextField(
-              controller: _busqueda,
-              decoration: InputDecoration(
-                hintText: 'Buscar por título o autor',
-                prefixIcon: const Icon(Icons.search),
-                suffixIcon: IconButton(
-                  icon: const Icon(Icons.clear),
-                  onPressed: () {
-                    _busqueda.clear();
-                    c.buscarLibros('');
-                    setState(() {});
-                  },
-                ),
-                border: const OutlineInputBorder(),
-              ),
-              onChanged: c.buscarLibros,
-            ),
-          ),
-
-          // CONTENIDO PRINCIPAL
-          Expanded(
-            child: c.loading || c.buscando
-                ? const Center(
-                    child: CircularProgressIndicator(),
-                  )
-                : c.error != null
-                    ? Center(
-                        child: Text(c.error!),
-                      )
-                    : librosMostrados.isEmpty
-                        ? Center(
-                            child: Text(
-                              _busqueda.text.trim().isNotEmpty
-                                  ? 'No se encontraron libros'
-                                  : 'No hay libros registrados',
-                            ),
-                          )
-                        : ListView.separated(
-                            itemCount: librosMostrados.length,
-                            separatorBuilder: (_, __) =>
-                                const Divider(height: 1),
-                            itemBuilder: (_, i) =>
-                                LibroTile(
-                              libro: librosMostrados[i],
-                            ),
-                          ),
-          ),
-        ],
-      ),
-
-      // BOTÓN PARA REGISTRAR LIBRO
+      body: cuerpo,
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => context.push('/nuevo'),
         icon: const Icon(Icons.add),

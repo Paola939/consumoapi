@@ -15,7 +15,7 @@ class ApiConfig {
     if (ipCelularFisico != null) return 'http://$ipCelularFisico:$puerto';
     if (kIsWeb) return 'http://localhost:$puerto';
     if (defaultTargetPlatform == TargetPlatform.android) {
-      return 'http://10.0.2.2:$puerto';
+      return 'http://10.102.219.197:$puerto';
     }
     return 'http://localhost:$puerto';
   }

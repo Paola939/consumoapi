@@ -4,8 +4,6 @@ import 'package:go_router/go_router.dart';
 
 import '../../domain/models/libro.dart';
 
-/// Formulario reutilizable para crear (POST) y editar (PUT).
-/// [onGuardar] regresa null si salió bien, o el mensaje de error.
 class LibroForm extends StatefulWidget {
   const LibroForm({
     super.key,
@@ -30,21 +28,28 @@ class _LibroFormState extends State<LibroForm> {
   late final TextEditingController _anio;
 
   late bool _disponible;
+
   bool _guardando = false;
 
   @override
   void initState() {
     super.initState();
 
-    final l = widget.inicial;
+    final libro = widget.inicial;
 
-    _titulo = TextEditingController(text: l?.titulo ?? '');
-    _autor = TextEditingController(text: l?.autor ?? '');
-    _anio = TextEditingController(
-      text: l != null ? '${l.anio}' : '',
+    _titulo = TextEditingController(
+      text: libro?.titulo ?? '',
     );
 
-    _disponible = l?.disponible ?? true;
+    _autor = TextEditingController(
+      text: libro?.autor ?? '',
+    );
+
+    _anio = TextEditingController(
+      text: libro != null ? '${libro.anio}' : '',
+    );
+
+    _disponible = libro?.disponible ?? true;
   }
 
   @override
@@ -55,11 +60,12 @@ class _LibroFormState extends State<LibroForm> {
     super.dispose();
   }
 
-  // Guardar libro
   Future<void> _guardar() async {
     if (!_formKey.currentState!.validate()) return;
 
-    setState(() => _guardando = true);
+    setState(() {
+      _guardando = true;
+    });
 
     final base = Libro(
       titulo: _titulo.text.trim(),
@@ -68,7 +74,7 @@ class _LibroFormState extends State<LibroForm> {
       disponible: _disponible,
     );
 
-    // Si estamos editando, conservamos el ID original.
+    // Conservar el ID cuando se está editando.
     final libro = widget.inicial != null
         ? widget.inicial!.copyWith(
             titulo: base.titulo,
@@ -79,11 +85,14 @@ class _LibroFormState extends State<LibroForm> {
         : base;
 
     final messenger = ScaffoldMessenger.of(context);
+
     final error = await widget.onGuardar(libro);
 
     if (!mounted) return;
 
-    setState(() => _guardando = false);
+    setState(() {
+      _guardando = false;
+    });
 
     if (error == null) {
       messenger.showSnackBar(
@@ -107,79 +116,67 @@ class _LibroFormState extends State<LibroForm> {
       child: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-
-          // Campo título
           TextFormField(
             controller: _titulo,
             decoration: const InputDecoration(
               labelText: 'Título',
+              prefixIcon: Icon(Icons.book),
             ),
-            validator: (v) {
-              if (v == null || v.trim().isEmpty) {
-                return 'Escribe el título';
-              }
-              return null;
-            },
+            validator: (v) =>
+                (v == null || v.trim().isEmpty)
+                    ? 'Escribe el título'
+                    : null,
           ),
 
-          const SizedBox(height: 12),
+          const SizedBox(height: 16),
 
-          // Campo autor
           TextFormField(
             controller: _autor,
             decoration: const InputDecoration(
               labelText: 'Autor',
+              prefixIcon: Icon(Icons.person),
             ),
-            validator: (v) {
-              if (v == null || v.trim().isEmpty) {
-                return 'Escribe el autor';
-              }
-              return null;
-            },
+            validator: (v) =>
+                (v == null || v.trim().isEmpty)
+                    ? 'Escribe el autor'
+                    : null,
           ),
 
-          const SizedBox(height: 12),
+          const SizedBox(height: 16),
 
-          // Campo año de publicación
           TextFormField(
             controller: _anio,
             decoration: const InputDecoration(
               labelText: 'Año de publicación',
+              prefixIcon: Icon(Icons.calendar_today),
             ),
             keyboardType: TextInputType.number,
-            
-            validator: (v) {
-              final anio = int.tryParse(v?.trim() ?? '');
-
-              if (anio == null) {
-                return 'Escribe un año válido';
-              }
-
-              if (anio < 1000 || anio > 2100) {
-                return 'El año debe estar entre 1000 y 2100';
-              }
-
-              return null;
-            },
+            validator: (v) =>
+                int.tryParse(v?.trim() ?? '') == null
+                    ? 'Escribe un año válido'
+                    : null,
           ),
 
           const SizedBox(height: 12),
 
-          // Disponibilidad del libro
           SwitchListTile(
-            title: const Text('Disponible para préstamo'),
+            title: const Text(
+              'Disponible para préstamo',
+            ),
             value: _disponible,
             onChanged: (v) {
-              setState(() => _disponible = v);
+              setState(() {
+                _disponible = v;
+              });
             },
           ),
 
-          const SizedBox(height: 20),
+          const SizedBox(height: 24),
 
-          // Botón guardar
-          FilledButton(
+          FilledButton.icon(
             onPressed: _guardando ? null : _guardar,
-            child: Text(
+            icon: const Icon(Icons.save),
+            label: Text(
               _guardando
                   ? 'Guardando...'
                   : widget.textoBoton,
@@ -190,3 +187,4 @@ class _LibroFormState extends State<LibroForm> {
     );
   }
 }
+

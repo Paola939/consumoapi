@@ -11,24 +11,21 @@ class LibroController extends ChangeNotifier {
   final LibroRepository repo;
 
   List<Libro> items = [];
+
   bool loading = false;
   String? error;
 
-  // Variables para búsqueda
-  List<Libro> resultadosBusqueda = [];
-  bool buscando = false;
-
-  // Buscar libro por ID
+  // Buscar un libro por ID.
   Libro? buscarPorId(int id) {
-    for (final l in items) {
-      if (l.id == id) {
-        return l;
+    for (final libro in items) {
+      if (libro.id == id) {
+        return libro;
       }
     }
     return null;
   }
 
-  // GET: cargar todos los libros
+  // GET: cargar todos los libros.
   Future<void> cargar() async {
     loading = true;
     error = null;
@@ -37,46 +34,17 @@ class LibroController extends ChangeNotifier {
     try {
       items = await repo.getLibros();
     } on DioException catch (e) {
-      error = 'No se pudo conectar con la API (${e.type.name}).\n'
-          '¿Está corriendo Spring Boot en el puerto 8080?';
+      error = 'No se pudo conectar con la API. '
+          'Verifica Spring Boot en el puerto 8081.';
     } catch (e) {
       error = 'Error inesperado: $e';
-    } finally {
-      loading = false;
-      notifyListeners();
-    }
-  }
-
-  // GET: buscar libros por título o autor
-  Future<void> buscarLibros(String texto) async {
-    if (texto.trim().isEmpty) {
-      resultadosBusqueda = [];
-      buscando = false;
-      error = null;
-      notifyListeners();
-      return;
     }
 
-    buscando = true;
+    loading = false;
     notifyListeners();
-
-    try {
-      resultadosBusqueda =
-          await repo.buscarLibros(texto.trim());
-      error = null;
-    } on DioException catch (e) {
-      error = _mensaje(e);
-      resultadosBusqueda = [];
-    } catch (e) {
-      error = 'Error al buscar libros: $e';
-      resultadosBusqueda = [];
-    } finally {
-      buscando = false;
-      notifyListeners();
-    }
   }
 
-  // POST: crear libro
+  // POST: crear libro.
   Future<String?> crear(Libro libro) async {
     try {
       await repo.crear(libro);
@@ -89,7 +57,7 @@ class LibroController extends ChangeNotifier {
     }
   }
 
-  // PUT: actualizar libro
+  // PUT: actualizar libro.
   Future<String?> actualizar(Libro libro) async {
     try {
       await repo.actualizar(libro);
@@ -102,7 +70,7 @@ class LibroController extends ChangeNotifier {
     }
   }
 
-  // DELETE: eliminar libro
+  // DELETE: eliminar libro.
   Future<String?> eliminar(int id) async {
     try {
       await repo.eliminar(id);
@@ -115,7 +83,7 @@ class LibroController extends ChangeNotifier {
     }
   }
 
-  // Mensajes de error
+  // Mensajes de error.
   String _mensaje(DioException e) {
     final code = e.response?.statusCode;
 
