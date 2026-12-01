@@ -23,13 +23,12 @@ class Libro {
 
   /// JSON -> Libro (se usa al LEER: GET)
   factory Libro.fromJson(Map<String, dynamic> json) => Libro(
-        id: json['id'] as int?,
-        titulo: json['titulo'] as String,
-        autor: json['autor'] as String,
-        anio: (json['anio'] as num?)?.toInt() ?? 0,
-        disponible: json['disponible'] as bool? ?? true,
-      );
-
+  id: (json['id'] as num?)?.toInt(),
+  titulo: json['titulo']?.toString() ?? '',
+  autor: json['autor']?.toString() ?? '',
+  anio: (json['anio'] as num?)?.toInt() ?? 0,
+  disponible: json['disponible'] as bool? ?? true,
+);
   /// Libro -> JSON (se usa al ENVIAR: POST y PUT). El id no se envia en el body.
   Map<String, dynamic> toJson() => {
         'titulo': titulo,
