@@ -147,6 +147,7 @@ class _LibroFormState extends State<LibroForm> {
               labelText: 'Año de publicación',
             ),
             keyboardType: TextInputType.number,
+            
             validator: (v) {
               final anio = int.tryParse(v?.trim() ?? '');
 
