@@ -22,7 +22,7 @@ class Libro {
   });
 
   /// JSON -> Libro (se usa al LEER: GET)
-  factory Libro.fromJson(Map<String, dynamic> json) => Libro(
+factory Libro.fromJson(Map<String, dynamic> json) => Libro(
   id: (json['id'] as num?)?.toInt(),
   titulo: json['titulo']?.toString() ?? '',
   autor: json['autor']?.toString() ?? '',
