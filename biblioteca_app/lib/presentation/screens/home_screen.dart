@@ -48,7 +48,6 @@ class _HomeScreenState extends State<HomeScreen> {
 
       body: Column(
         children: [
-
           // CAMPO DE BÚSQUEDA
           Padding(
             padding: const EdgeInsets.all(16),
@@ -59,97 +58,45 @@ class _HomeScreenState extends State<HomeScreen> {
                 prefixIcon: const Icon(Icons.search),
                 suffixIcon: IconButton(
                   icon: const Icon(Icons.clear),
-                  tooltip: 'Limpiar búsqueda',
                   onPressed: () {
                     _busqueda.clear();
                     c.buscarLibros('');
                     setState(() {});
                   },
                 ),
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
-                ),
+                border: const OutlineInputBorder(),
               ),
-              onChanged: (texto) {
-                c.buscarLibros(texto);
-              },
+              onChanged: c.buscarLibros,
             ),
           ),
 
           // CONTENIDO PRINCIPAL
           Expanded(
-            child: Builder(
-              builder: (context) {
-
-                // Indicador de carga
-                if (c.loading || c.buscando) {
-                  return const Center(
+            child: c.loading || c.buscando
+                ? const Center(
                     child: CircularProgressIndicator(),
-                  );
-                }
-
-                // Mostrar errores
-                if (c.error != null) {
-                  return Center(
-                    child: Padding(
-                      padding: const EdgeInsets.all(24),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          const Icon(
-                            Icons.wifi_off,
-                            size: 48,
+                  )
+                : c.error != null
+                    ? Center(
+                        child: Text(c.error!),
+                      )
+                    : librosMostrados.isEmpty
+                        ? Center(
+                            child: Text(
+                              _busqueda.text.trim().isNotEmpty
+                                  ? 'No se encontraron libros'
+                                  : 'No hay libros registrados',
+                            ),
+                          )
+                        : ListView.separated(
+                            itemCount: librosMostrados.length,
+                            separatorBuilder: (_, __) =>
+                                const Divider(height: 1),
+                            itemBuilder: (_, i) =>
+                                LibroTile(
+                              libro: librosMostrados[i],
+                            ),
                           ),
-                          const SizedBox(height: 12),
-                          Text(
-                            c.error!,
-                            textAlign: TextAlign.center,
-                          ),
-                          const SizedBox(height: 12),
-                          FilledButton(
-                            onPressed: () => c.cargar(),
-                            child: const Text('Reintentar'),
-                          ),
-                        ],
-                      ),
-                    ),
-                  );
-                }
-
-                // Lista vacía
-                if (librosMostrados.isEmpty) {
-                  return Center(
-                    child: Text(
-                      _busqueda.text.trim().isNotEmpty
-                          ? 'No se encontraron libros'
-                          : 'No hay libros registrados',
-                    ),
-                  );
-                }
-
-                // Mostrar libros
-                return RefreshIndicator(
-                  onRefresh: () async {
-                    await c.cargar();
-
-                    if (_busqueda.text.trim().isNotEmpty) {
-                      await c.buscarLibros(_busqueda.text);
-                    }
-                  },
-                  child: ListView.separated(
-                    physics: const AlwaysScrollableScrollPhysics(),
-                    itemCount: librosMostrados.length,
-                    separatorBuilder: (_, __) =>
-                        const Divider(height: 1),
-                    itemBuilder: (_, i) {
-                      return LibroTile(
-                        libro: librosMostrados[i],
-                      );
-                    },
-                  ),
-                );
-              },
-            ),
           ),
         ],
       ),
