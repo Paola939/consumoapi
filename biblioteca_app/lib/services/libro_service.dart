@@ -2,6 +2,7 @@
 import 'package:dio/dio.dart';
 
 import '../core/constants/api_config.dart';
+
 class LibroService {
   LibroService(this.dio);
 
@@ -34,7 +35,8 @@ class LibroService {
 
   // POST: crear libro
   Future<Map<String, dynamic>> crear(
-      Map<String, dynamic> body) async {
+    Map<String, dynamic> body,
+  ) async {
     final res = await dio.post(
       ApiConfig.libros,
       data: body,
@@ -45,7 +47,9 @@ class LibroService {
 
   // PUT: actualizar libro
   Future<Map<String, dynamic>> actualizar(
-      int id, Map<String, dynamic> body) async {
+    int id,
+    Map<String, dynamic> body,
+  ) async {
     final ruta = '${ApiConfig.libros}/$id';
 
     final res = await dio.put(
@@ -59,7 +63,6 @@ class LibroService {
   // DELETE: eliminar libro
   Future<void> eliminar(int id) async {
     final ruta = '${ApiConfig.libros}/$id';
-
     await dio.delete(ruta);
   }
 }
