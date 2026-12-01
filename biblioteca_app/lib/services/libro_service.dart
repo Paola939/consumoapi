@@ -2,7 +2,6 @@
 import 'package:dio/dio.dart';
 
 import '../core/constants/api_config.dart';
-
 class LibroService {
   LibroService(this.dio);
 
@@ -11,6 +10,18 @@ class LibroService {
   // GET: obtener todos los libros
   Future<List<dynamic>> getLibros() async {
     final res = await dio.get(ApiConfig.libros);
+    return res.data as List<dynamic>;
+  }
+
+  // GET: buscar libros por título o autor
+  Future<List<dynamic>> buscarLibros(String texto) async {
+    final res = await dio.get(
+      '${ApiConfig.libros}/buscar',
+      queryParameters: {
+        'texto': texto,
+      },
+    );
+
     return res.data as List<dynamic>;
   }
 
